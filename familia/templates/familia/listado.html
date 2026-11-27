@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Familia | Salud Familiar{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+        <h1>Integrantes familiares</h1>
+        <p>Administra y organiza los perfiles de tu grupo familiar.</p>
+    </div>
+
+    <a href="{% url 'familia_registrar' %}" class="btn btn-primary-custom">
+        <i class="bi bi-person-plus me-2"></i>
+        Agregar integrante
+    </a>
+
+</div>
+
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ message }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+
+<div class="card-custom">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h5 class="section-title mb-0">
+            <i class="bi bi-people me-2"></i>
+            Familia
+        </h5>
+
+        <span class="badge bg-light text-dark">
+            {{ integrantes|length }} integrante(s)
+        </span>
+
+    </div>
+
+
+    {% if integrantes %}
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Parentesco</th>
+                        <th>Fecha de nacimiento</th>
+                        <th>Contacto</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for integrante in integrantes %}
+
+                        <tr>
+
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ integrante.nombre }}
+                                    {{ integrante.apellidos }}
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="badge-status badge-info">
+                                    {{ integrante.get_parentesco_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if integrante.fecha_nacimiento %}
+                                    {{ integrante.fecha_nacimiento|date:"d/m/Y" }}
+                                {% else %}
+                                    <span class="text-secondary">No registrada</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if integrante.telefono %}
+                                    {{ integrante.telefono }}
+                                {% elif integrante.correo %}
+                                    {{ integrante.correo }}
+                                {% else %}
+                                    <span class="text-secondary">Sin contacto</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                <div class="d-flex gap-2">
+
+                                    <a href="{% url 'familia_actualizar' integrante.pk %}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Editar">
+
+                                        <i class="bi bi-pencil"></i>
+
+                                    </a>
+
+                                    <a href="{% url 'familia_eliminar' integrante.pk %}"
+                                       class="btn btn-sm btn-outline-danger"
+                                       title="Eliminar">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state text-center py-5">
+
+            <i class="bi bi-people display-4 text-secondary"></i>
+
+            <h5 class="mt-3">
+                Aún no hay integrantes registrados
+            </h5>
+
+            <p class="text-secondary">
+                Comienza agregando el primer perfil familiar.
+            </p>
+
+            <a href="{% url 'familia_registrar' %}"
+               class="btn btn-primary-custom mt-2">
+
+                <i class="bi bi-person-plus me-2"></i>
+                Registrar integrante
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

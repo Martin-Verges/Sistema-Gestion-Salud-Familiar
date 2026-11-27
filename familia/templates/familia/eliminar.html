@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Eliminar integrante | Salud Familiar{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+        <h1>Eliminar integrante</h1>
+        <p>Confirma la eliminación del perfil familiar.</p>
+    </div>
+
+</div>
+
+
+<div class="card-custom">
+
+    <div class="text-center py-4">
+
+        <i class="bi bi-exclamation-triangle text-danger display-4"></i>
+
+        <h4 class="mt-3">
+            ¿Deseas eliminar este integrante?
+        </h4>
+
+        <p class="text-secondary mt-3">
+            Estás a punto de eliminar el perfil de:
+        </p>
+
+        <h5>
+            {{ integrante.nombre }} {{ integrante.apellidos }}
+        </h5>
+
+        <p class="text-secondary">
+            Esta acción no se puede deshacer.
+        </p>
+
+    </div>
+
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="d-flex justify-content-center gap-2">
+
+            <a href="{% url 'familia_listado' %}"
+               class="btn btn-outline-secondary">
+
+                Cancelar
+
+            </a>
+
+            <button type="submit" class="btn btn-danger">
+
+                <i class="bi bi-trash me-2"></i>
+                Confirmar eliminación
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

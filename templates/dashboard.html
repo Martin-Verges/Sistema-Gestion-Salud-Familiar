@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Salud Familiar{% endblock %}
+
+{% block content %}
+
+<!-- ENCABEZADO -->
+<div class="page-header">
+
+    <div>
+        <h1>Panel principal</h1>
+        <p>Organiza y consulta la información de salud de tu familia.</p>
+    </div>
+
+    <div>
+        <span class="badge-status badge-info">
+            <i class="bi bi-grid-1x2 me-1"></i>
+            Panel general
+        </span>
+    </div>
+
+</div>
+
+
+<!-- BIENVENIDA -->
+<div class="welcome-card mb-4">
+
+    <div class="welcome-content">
+
+        <div>
+            <span class="welcome-label">BIENVENIDO AL SISTEMA</span>
+
+            <h2>La organización de la salud familiar comienza aquí.</h2>
+
+            <p>
+                Centraliza los registros, organiza información y
+                facilita el seguimiento de actividades relacionadas
+                con la salud familiar.
+            </p>
+        </div>
+
+        <div class="welcome-icon">
+            <i class="bi bi-heart-pulse"></i>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ESTADÍSTICAS -->
+<div class="row g-4 mb-4">
+
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <div class="card-custom stat-card">
+
+            <div class="stat-card-header">
+
+                <div>
+                    <span class="text-secondary small">
+                        Integrantes
+                    </span>
+                </div>
+
+                <div class="stat-card-icon green">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+            </div>
+
+            <h3>0</h3>
+
+            <p>Perfiles familiares registrados</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <div class="card-custom stat-card">
+
+            <div class="stat-card-header">
+
+                <div>
+                    <span class="text-secondary small">
+                        Medicamentos
+                    </span>
+                </div>
+
+                <div class="stat-card-icon blue">
+                    <i class="bi bi-capsule"></i>
+                </div>
+
+            </div>
+
+            <h3>0</h3>
+
+            <p>Registros de medicamentos</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <div class="card-custom stat-card">
+
+            <div class="stat-card-header">
+
+                <div>
+                    <span class="text-secondary small">
+                        Citas médicas
+                    </span>
+                </div>
+
+                <div class="stat-card-icon orange">
+                    <i class="bi bi-calendar2-check"></i>
+                </div>
+
+            </div>
+
+            <h3>0</h3>
+
+            <p>Citas registradas</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <div class="card-custom stat-card">
+
+            <div class="stat-card-header">
+
+                <div>
+                    <span class="text-secondary small">
+                        Exámenes
+                    </span>
+                </div>
+
+                <div class="stat-card-icon purple">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                </div>
+
+            </div>
+
+            <h3>0</h3>
+
+            <p>Exámenes registrados</p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ACCESOS RÁPIDOS -->
+<div class="mb-4">
+
+    <h5 class="section-title">
+        Accesos rápidos
+    </h5>
+
+    <div class="row g-4">
+
+        <div class="col-12 col-md-6 col-xl-3">
+
+            <div class="quick-action-card">
+
+                <div class="quick-action-icon green">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+
+                <div>
+                    <h6>Perfiles familiares</h6>
+
+                    <p>
+                        Organiza los integrantes de tu familia.
+                    </p>
+                </div>
+
+                <a href="#" class="quick-action-link">
+                    Acceder
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-12 col-md-6 col-xl-3">
+
+            <div class="quick-action-card">
+
+                <div class="quick-action-icon blue">
+                    <i class="bi bi-capsule"></i>
+                </div>
+
+                <div>
+                    <h6>Medicamentos</h6>
+
+                    <p>
+                        Organiza los registros de medicamentos.
+                    </p>
+                </div>
+
+                <a href="#" class="quick-action-link">
+                    Acceder
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-12 col-md-6 col-xl-3">
+
+            <div class="quick-action-card">
+
+                <div class="quick-action-icon orange">
+                    <i class="bi bi-calendar2-plus"></i>
+                </div>
+
+                <div>
+                    <h6>Citas médicas</h6>
+
+                    <p>
+                        Organiza las consultas y citas.
+                    </p>
+                </div>
+
+                <a href="#" class="quick-action-link">
+                    Acceder
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-12 col-md-6 col-xl-3">
+
+            <div class="quick-action-card">
+
+                <div class="quick-action-icon purple">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                </div>
+
+                <div>
+                    <h6>Exámenes</h6>
+
+                    <p>
+                        Organiza los registros de exámenes.
+                    </p>
+                </div>
+
+                <a href="#" class="quick-action-link">
+                    Acceder
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- INFORMACIÓN -->
+<div class="row g-4">
+
+    <div class="col-12 col-lg-8">
+
+        <div class="card-custom dashboard-info-card">
+
+            <h5 class="section-title">
+                <i class="bi bi-info-circle me-2 text-primary"></i>
+                Sobre el sistema
+            </h5>
+
+            <p>
+                El Sistema de Gestión y Organización de Salud Familiar
+                busca facilitar la organización de información
+                relacionada con los integrantes de la familia,
+                medicamentos, citas médicas y exámenes.
+            </p>
+
+            <p class="mb-0">
+                Su finalidad es proporcionar una herramienta de apoyo
+                administrativo y organizativo, sin reemplazar la
+                atención, diagnóstico ni indicaciones de profesionales
+                de la salud.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-12 col-lg-4">
+
+        <div class="card-custom dashboard-info-card">
+
+            <h5 class="section-title">
+                <i class="bi bi-shield-check me-2 text-success"></i>
+                Uso responsable
+            </h5>
+
+            <p>
+                Los datos ingresados deben gestionarse de manera
+                responsable. Durante las pruebas del prototipo,
+                utilizaremos información ficticia.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
