@@ -1,34 +1,44 @@
 
-"""
-Django settings for Sistema de Gestión y Organización de Salud Familiar.
-"""
-
+import os
 from pathlib import Path
-
-# --------------------------------------------------
-# BASE
-# --------------------------------------------------
+import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 
 # --------------------------------------------------
 # SEGURIDAD
 # --------------------------------------------------
 
-SECRET_KEY = "django-insecure-cambiar-esta-clave-en-produccion"
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY",
+    "django-insecure-clave-solo-para-desarrollo-local"
+)
 
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "ALLOWED_HOSTS",
+        "localhost,127.0.0.1"
+    ).split(",")
+    if host.strip()
+]
 
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS",
+        ""
+    ).split(",")
+    if origin.strip()
+]
 
 # --------------------------------------------------
 # APLICACIONES
 # --------------------------------------------------
 
 INSTALLED_APPS = [
-    # Aplicaciones de Django
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -36,7 +46,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    # Aplicaciones del proyecto
     "usuarios",
     "familia",
     "salud",
@@ -45,10 +54,8 @@ INSTALLED_APPS = [
     "documentos",
     "api",
 
-    # Django REST Framework
     "rest_framework",
 ]
-
 
 # --------------------------------------------------
 # MIDDLEWARE
@@ -56,6 +63,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -64,16 +72,14 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-
 # --------------------------------------------------
 # URLS
 # --------------------------------------------------
 
 ROOT_URLCONF = "config.urls"
 
-
 # --------------------------------------------------
-# TEMPLATES
+# PLANTILLAS
 # --------------------------------------------------
 
 TEMPLATES = [
@@ -91,34 +97,40 @@ TEMPLATES = [
     },
 ]
 
-
 # --------------------------------------------------
 # WSGI / ASGI
 # --------------------------------------------------
 
 WSGI_APPLICATION = "config.wsgi.application"
-
 ASGI_APPLICATION = "config.asgi.application"
-
 
 # --------------------------------------------------
 # BASE DE DATOS
 # --------------------------------------------------
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
+DATABASE_URL = os.environ.get("DATABASE_URL")
 
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
+    }
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 # --------------------------------------------------
 # MODELO DE USUARIO
 # --------------------------------------------------
 
 AUTH_USER_MODEL = "usuarios.Usuario"
-
 
 # --------------------------------------------------
 # VALIDACIÓN DE CONTRASEÑAS
@@ -139,39 +151,41 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # --------------------------------------------------
 # INTERNACIONALIZACIÓN
 # --------------------------------------------------
 
 LANGUAGE_CODE = "es-cl"
-
 TIME_ZONE = "America/Santiago"
-
 USE_I18N = True
-
 USE_TZ = True
-
 
 # --------------------------------------------------
 # ARCHIVOS ESTÁTICOS
 # --------------------------------------------------
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 # --------------------------------------------------
 # ARCHIVOS MEDIA
 # --------------------------------------------------
 
 MEDIA_URL = "/media/"
-
 MEDIA_ROOT = BASE_DIR / "media"
-
 
 # --------------------------------------------------
 # DJANGO REST FRAMEWORK
@@ -181,31 +195,30 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
     ],
-
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
-
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
         "rest_framework.renderers.BrowsableAPIRenderer",
     ],
 }
 
-
 # --------------------------------------------------
 # REDIRECCIONES
 # --------------------------------------------------
 
 LOGIN_URL = "login"
-
 LOGIN_REDIRECT_URL = "dashboard"
-
 LOGOUT_REDIRECT_URL = "login"
 
+# --------------------------------------------------
+# SEGURIDAD HTTPS EN PRODUCCIÓN
+# --------------------------------------------------
 
-# --------------------------------------------------
-# DEFAULT PRIMARY KEY
-# --------------------------------------------------
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

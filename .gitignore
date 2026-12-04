@@ -1,11 +1,17 @@
 venv/
 .venv/
+venv_danado/
 __pycache__/
 *.py[cod]
 *.log
 .env
 .idea/
 .vscode/
+db.sqlite3
+.DS_Store
+Thumbs.db
+media/
+staticfiles/
 
 # Base de datos local
 db.sqlite3
