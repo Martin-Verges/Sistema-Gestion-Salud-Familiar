@@ -1,4 +1,5 @@
 from django import forms
+
 from .models import Medicamento
 from familia.models import IntegranteFamilia
 
@@ -22,22 +23,18 @@ class MedicamentoForm(forms.ModelForm):
             "integrante": forms.Select(attrs={
                 "class": "form-select",
             }),
-
             "nombre": forms.TextInput(attrs={
                 "class": "form-control",
                 "placeholder": "Nombre del medicamento",
             }),
-
             "dosis": forms.TextInput(attrs={
                 "class": "form-control",
                 "placeholder": "Información de dosis registrada",
             }),
-
             "frecuencia": forms.TextInput(attrs={
                 "class": "form-control",
                 "placeholder": "Frecuencia registrada",
             }),
-
             "fecha_inicio": forms.DateInput(
                 format="%Y-%m-%d",
                 attrs={
@@ -45,7 +42,6 @@ class MedicamentoForm(forms.ModelForm):
                     "type": "date",
                 },
             ),
-
             "fecha_termino": forms.DateInput(
                 format="%Y-%m-%d",
                 attrs={
@@ -53,7 +49,6 @@ class MedicamentoForm(forms.ModelForm):
                     "type": "date",
                 },
             ),
-
             "observaciones": forms.Textarea(attrs={
                 "class": "form-control",
                 "placeholder": "Observaciones adicionales",
@@ -74,8 +69,15 @@ class MedicamentoForm(forms.ModelForm):
     def __init__(self, *args, usuario=None, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.fields["integrante"].queryset = (
-            IntegranteFamilia.objects.filter(usuario=usuario)
-            if usuario is not None
-            else IntegranteFamilia.objects.none()
-        )
+        if usuario is not None and usuario.is_superuser:
+            self.fields["integrante"].queryset = (
+                IntegranteFamilia.objects.all()
+            )
+        elif usuario is not None:
+            self.fields["integrante"].queryset = (
+                IntegranteFamilia.objects.filter(usuario=usuario)
+            )
+        else:
+            self.fields["integrante"].queryset = (
+                IntegranteFamilia.objects.none()
+            )

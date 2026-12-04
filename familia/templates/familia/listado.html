@@ -18,21 +18,6 @@
 
 </div>
 
-
-{% if messages %}
-    {% for message in messages %}
-        <div class="alert alert-success alert-dismissible fade show">
-            {{ message }}
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert">
-            </button>
-        </div>
-    {% endfor %}
-{% endif %}
-
-
 <div class="card-custom">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -48,7 +33,6 @@
 
     </div>
 
-
     {% if integrantes %}
 
         <div class="table-responsive">
@@ -61,7 +45,12 @@
                         <th>Parentesco</th>
                         <th>Fecha de nacimiento</th>
                         <th>Contacto</th>
-                        <th>Acciones</th>
+
+                        {% if request.user.is_superuser %}
+                            <th>Cuenta propietaria</th>
+                        {% endif %}
+
+                        <th class="text-center">Acciones</th>
                     </tr>
                 </thead>
 
@@ -88,7 +77,9 @@
                                 {% if integrante.fecha_nacimiento %}
                                     {{ integrante.fecha_nacimiento|date:"d/m/Y" }}
                                 {% else %}
-                                    <span class="text-secondary">No registrada</span>
+                                    <span class="text-secondary">
+                                        No registrada
+                                    </span>
                                 {% endif %}
                             </td>
 
@@ -98,29 +89,53 @@
                                 {% elif integrante.correo %}
                                     {{ integrante.correo }}
                                 {% else %}
-                                    <span class="text-secondary">Sin contacto</span>
+                                    <span class="text-secondary">
+                                        Sin contacto
+                                    </span>
                                 {% endif %}
                             </td>
 
+                            {% if request.user.is_superuser %}
+                                <td>
+                                    {{ integrante.usuario.username }}
+                                </td>
+                            {% endif %}
+
                             <td>
 
-                                <div class="d-flex gap-2">
+                                <div class="d-flex justify-content-center gap-2">
 
-                                    <a href="{% url 'familia_actualizar' integrante.pk %}"
-                                       class="btn btn-sm btn-outline-primary"
-                                       title="Editar">
-
+                                    <!-- EDITAR -->
+                                    <a
+                                        href="{% url 'familia_actualizar' integrante.pk %}"
+                                        class="btn btn-sm btn-outline-primary"
+                                        title="Editar integrante"
+                                    >
                                         <i class="bi bi-pencil"></i>
-
                                     </a>
 
-                                    <a href="{% url 'familia_eliminar' integrante.pk %}"
-                                       class="btn btn-sm btn-outline-danger"
-                                       title="Eliminar">
+                                    <!-- ELIMINAR: SOLO ADMINISTRADOR -->
+                                    {% if request.user.is_superuser %}
 
-                                        <i class="bi bi-trash"></i>
+                                        <form
+                                            method="POST"
+                                            action="{% url 'familia_eliminar' integrante.pk %}"
+                                            onsubmit="return confirm('¿Estás seguro de que deseas eliminar este integrante familiar?');"
+                                        >
 
-                                    </a>
+                                            {% csrf_token %}
+
+                                            <button
+                                                type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                title="Eliminar integrante"
+                                            >
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
 
                                 </div>
 
@@ -150,12 +165,12 @@
                 Comienza agregando el primer perfil familiar.
             </p>
 
-            <a href="{% url 'familia_registrar' %}"
-               class="btn btn-primary-custom mt-2">
-
+            <a
+                href="{% url 'familia_registrar' %}"
+                class="btn btn-primary-custom mt-2"
+            >
                 <i class="bi bi-person-plus me-2"></i>
                 Registrar integrante
-
             </a>
 
         </div>

@@ -1,4 +1,5 @@
 from django import forms
+
 from familia.models import IntegranteFamilia
 from .models import ExamenMedico
 
@@ -72,10 +73,16 @@ class ExamenMedicoForm(forms.ModelForm):
     def __init__(self, *args, usuario=None, **kwargs):
         super().__init__(*args, **kwargs)
 
-        if usuario:
+        if usuario is not None and usuario.is_superuser:
+            self.fields["integrante"].queryset = (
+                IntegranteFamilia.objects.all()
+            )
+
+        elif usuario is not None:
             self.fields["integrante"].queryset = (
                 IntegranteFamilia.objects.filter(usuario=usuario)
             )
+
         else:
             self.fields["integrante"].queryset = (
                 IntegranteFamilia.objects.none()

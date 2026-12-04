@@ -2,17 +2,28 @@ import os
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import FileResponse, Http404
-from django.shortcuts import render, redirect, get_object_or_404
+from django.http import (
+    FileResponse,
+    Http404,
+    HttpResponseForbidden,
+)
+from django.shortcuts import render, redirect
+from django.views.decorators.http import require_POST
 
 from .models import DocumentoMedico
 from .forms import DocumentoMedicoForm
 
+from core.permissions import (
+    obtener_registros_usuario,
+    obtener_registro_usuario,
+)
+
 
 @login_required
 def listado(request):
-    documentos = DocumentoMedico.objects.filter(
-        integrante__usuario=request.user
+    documentos = obtener_registros_usuario(
+        DocumentoMedico,
+        request.user
     ).select_related("integrante")
 
     return render(
@@ -33,11 +44,14 @@ def registrar(request):
 
         if formulario.is_valid():
             formulario.save()
+
             messages.success(
                 request,
                 "Documento médico registrado correctamente."
             )
+
             return redirect("documentos_listado")
+
     else:
         formulario = DocumentoMedicoForm(usuario=request.user)
 
@@ -53,10 +67,10 @@ def registrar(request):
 
 @login_required
 def actualizar(request, pk):
-    documento = get_object_or_404(
+    documento = obtener_registro_usuario(
         DocumentoMedico,
-        pk=pk,
-        integrante__usuario=request.user
+        request.user,
+        pk
     )
 
     if request.method == "POST":
@@ -69,9 +83,11 @@ def actualizar(request, pk):
 
         if formulario.is_valid():
             archivo_anterior = documento.archivo
+
             nombre_anterior = (
                 archivo_anterior.name if archivo_anterior else None
             )
+
             almacenamiento_anterior = (
                 archivo_anterior.storage if archivo_anterior else None
             )
@@ -93,7 +109,9 @@ def actualizar(request, pk):
                 request,
                 "Documento médico actualizado correctamente."
             )
+
             return redirect("documentos_listado")
+
     else:
         formulario = DocumentoMedicoForm(
             instance=documento,
@@ -111,40 +129,48 @@ def actualizar(request, pk):
 
 
 @login_required
+@require_POST
 def eliminar(request, pk):
-    documento = get_object_or_404(
-        DocumentoMedico,
-        pk=pk,
-        integrante__usuario=request.user
-    )
-
-    if request.method == "POST":
-        documento.delete()
-        messages.success(
-            request,
-            "Documento médico eliminado correctamente."
+    if not request.user.is_superuser:
+        return HttpResponseForbidden(
+            "No tienes permisos para eliminar documentos médicos."
         )
-        return redirect("documentos_listado")
 
-    return render(
-        request,
-        "documentos/eliminar.html",
-        {"documento": documento}
+    documento = obtener_registro_usuario(
+        DocumentoMedico,
+        request.user,
+        pk
     )
+
+    documento.delete()
+
+    messages.success(
+        request,
+        "Documento médico eliminado correctamente."
+    )
+
+    return redirect("documentos_listado")
 
 
 @login_required
 def descargar(request, pk):
-    documento = get_object_or_404(
+    documento = obtener_registro_usuario(
         DocumentoMedico,
-        pk=pk,
-        integrante__usuario=request.user
+        request.user,
+        pk
     )
 
     if not documento.archivo:
-        raise Http404("El documento no tiene un archivo adjunto.")
+        raise Http404(
+            "El documento no tiene un archivo adjunto."
+        )
 
-    archivo = documento.archivo.open("rb")
+    try:
+        archivo = documento.archivo.open("rb")
+    except (FileNotFoundError, OSError):
+        raise Http404(
+            "El archivo solicitado no está disponible."
+        )
 
     return FileResponse(
         archivo,

@@ -1,15 +1,23 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.http import HttpResponseForbidden
+from django.views.decorators.http import require_POST
 
 from .models import Medicamento
 from .forms import MedicamentoForm
 
+from core.permissions import (
+    obtener_registros_usuario,
+    obtener_registro_usuario,
+)
+
 
 @login_required
 def listado(request):
-    medicamentos = Medicamento.objects.filter(
-        integrante__usuario=request.user
+    medicamentos = obtener_registros_usuario(
+        Medicamento,
+        request.user
     ).select_related("integrante")
 
     return render(request, "salud/medicamentos_listado.html", {
@@ -20,12 +28,21 @@ def listado(request):
 @login_required
 def registrar(request):
     if request.method == "POST":
-        form = MedicamentoForm(request.POST, usuario=request.user)
+        form = MedicamentoForm(
+            request.POST,
+            usuario=request.user
+        )
 
         if form.is_valid():
-            medicamento = form.save()
-            messages.success(request, "Registro de medicamento guardado correctamente.")
+            form.save()
+
+            messages.success(
+                request,
+                "Registro de medicamento guardado correctamente."
+            )
+
             return redirect("medicamentos_listado")
+
     else:
         form = MedicamentoForm(usuario=request.user)
 
@@ -38,10 +55,10 @@ def registrar(request):
 
 @login_required
 def actualizar(request, pk):
-    medicamento = get_object_or_404(
+    medicamento = obtener_registro_usuario(
         Medicamento,
-        pk=pk,
-        integrante__usuario=request.user
+        request.user,
+        pk
     )
 
     if request.method == "POST":
@@ -53,8 +70,14 @@ def actualizar(request, pk):
 
         if form.is_valid():
             form.save()
-            messages.success(request, "Registro actualizado correctamente.")
+
+            messages.success(
+                request,
+                "Registro actualizado correctamente."
+            )
+
             return redirect("medicamentos_listado")
+
     else:
         form = MedicamentoForm(
             instance=medicamento,
@@ -69,18 +92,24 @@ def actualizar(request, pk):
 
 
 @login_required
+@require_POST
 def eliminar(request, pk):
-    medicamento = get_object_or_404(
+    if not request.user.is_superuser:
+        return HttpResponseForbidden(
+            "No tienes permisos para eliminar medicamentos."
+        )
+
+    medicamento = obtener_registro_usuario(
         Medicamento,
-        pk=pk,
-        integrante__usuario=request.user
+        request.user,
+        pk
     )
 
-    if request.method == "POST":
-        medicamento.delete()
-        messages.success(request, "Registro eliminado correctamente.")
-        return redirect("medicamentos_listado")
+    medicamento.delete()
 
-    return render(request, "salud/medicamentos_eliminar.html", {
-        "medicamento": medicamento,
-    })
+    messages.success(
+        request,
+        "Registro eliminado correctamente."
+    )
+
+    return redirect("medicamentos_listado")

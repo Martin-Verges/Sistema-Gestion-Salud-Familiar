@@ -6,25 +6,34 @@
 
 <div class="container-fluid">
 
+    <!-- ENCABEZADO -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
         <div>
             <h2 class="fw-bold mb-1">Medicamentos</h2>
+
             <p class="text-muted mb-0">
                 Organización de registros informativos de medicamentos familiares.
             </p>
         </div>
 
-        <a href="{% url 'medicamentos_registrar' %}" class="btn btn-primary mt-3 mt-md-0">
+        <a href="{% url 'medicamentos_registrar' %}"
+           class="btn btn-primary mt-3 mt-md-0">
+
             <i class="bi bi-plus-circle me-1"></i>
             Registrar medicamento
+
         </a>
+
     </div>
 
-
+    <!-- LISTADO -->
     <div class="card border-0 shadow-sm">
+
         <div class="card-body p-4">
 
             <div class="d-flex justify-content-between align-items-center mb-3">
+
                 <h5 class="fw-semibold mb-0">
                     <i class="bi bi-capsule me-2 text-primary"></i>
                     Registros
@@ -33,6 +42,7 @@
                 <span class="badge bg-primary">
                     {{ medicamentos|length }} registros
                 </span>
+
             </div>
 
             {% if medicamentos %}
@@ -60,7 +70,9 @@
                                 <tr>
 
                                     <td>
-                                        <strong>{{ medicamento.nombre }}</strong>
+                                        <strong>
+                                            {{ medicamento.nombre }}
+                                        </strong>
                                     </td>
 
                                     <td>
@@ -80,27 +92,48 @@
                                         {% if medicamento.fecha_termino %}
                                             {{ medicamento.fecha_termino|date:"d/m/Y" }}
                                         {% else %}
-                                            <span class="text-muted">No registrada</span>
+                                            <span class="text-muted">
+                                                No registrada
+                                            </span>
                                         {% endif %}
                                     </td>
 
+                                    <!-- ACCIONES -->
                                     <td class="text-center">
 
                                         <div class="d-flex justify-content-center gap-2">
 
-                                            <a href="{% url 'medicamentos_actualizar' medicamento.pk %}"
-                                               class="btn btn-sm btn-outline-primary"
-                                               title="Editar">
-
+                                            <!-- EDITAR: ADMINISTRADOR Y USUARIO -->
+                                            <a
+                                                href="{% url 'medicamentos_actualizar' medicamento.pk %}"
+                                                class="btn btn-sm btn-outline-primary"
+                                                title="Editar"
+                                            >
                                                 <i class="bi bi-pencil"></i>
                                             </a>
 
-                                            <a href="{% url 'medicamentos_eliminar' medicamento.pk %}"
-                                               class="btn btn-sm btn-outline-danger"
-                                               title="Eliminar">
+                                            <!-- ELIMINAR: SOLO ADMINISTRADOR -->
+                                            {% if request.user.is_superuser %}
 
-                                                <i class="bi bi-trash"></i>
-                                            </a>
+                                                <form
+                                                    method="POST"
+                                                    action="{% url 'medicamentos_eliminar' medicamento.pk %}"
+                                                    onsubmit="return confirm('¿Estás seguro de que deseas eliminar este medicamento?');"
+                                                >
+
+                                                    {% csrf_token %}
+
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        title="Eliminar"
+                                                    >
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+
+                                                </form>
+
+                                            {% endif %}
 
                                         </div>
 
@@ -118,6 +151,7 @@
 
             {% else %}
 
+                <!-- SIN REGISTROS -->
                 <div class="text-center py-5">
 
                     <i class="bi bi-capsule display-4 text-muted"></i>
@@ -128,7 +162,10 @@
                         Todavía no has registrado información de medicamentos.
                     </p>
 
-                    <a href="{% url 'medicamentos_registrar' %}" class="btn btn-primary">
+                    <a
+                        href="{% url 'medicamentos_registrar' %}"
+                        class="btn btn-primary"
+                    >
                         Registrar primer medicamento
                     </a>
 
@@ -137,13 +174,17 @@
             {% endif %}
 
         </div>
+
     </div>
 
-
+    <!-- INFORMACIÓN -->
     <div class="alert alert-info mt-4">
+
         <i class="bi bi-info-circle me-2"></i>
+
         Este módulo tiene fines organizativos e informativos.
         Los registros no sustituyen las indicaciones de profesionales de salud.
+
     </div>
 
 </div>

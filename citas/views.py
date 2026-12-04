@@ -1,15 +1,23 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.http import HttpResponseForbidden
+from django.views.decorators.http import require_POST
 
 from .models import CitaMedica
 from .forms import CitaMedicaForm
 
+from core.permissions import (
+    obtener_registros_usuario,
+    obtener_registro_usuario,
+)
+
 
 @login_required
 def listado(request):
-    citas = CitaMedica.objects.filter(
-        integrante__usuario=request.user
+    citas = obtener_registros_usuario(
+        CitaMedica,
+        request.user
     ).select_related("integrante")
 
     return render(request, "citas/listado.html", {
@@ -26,11 +34,13 @@ def registrar(request):
         )
 
         if form.is_valid():
-            cita = form.save()
+            form.save()
+
             messages.success(
                 request,
                 "Cita médica registrada correctamente."
             )
+
             return redirect("citas_listado")
 
     else:
@@ -45,10 +55,10 @@ def registrar(request):
 
 @login_required
 def actualizar(request, pk):
-    cita = get_object_or_404(
+    cita = obtener_registro_usuario(
         CitaMedica,
-        pk=pk,
-        integrante__usuario=request.user
+        request.user,
+        pk
     )
 
     if request.method == "POST":
@@ -60,10 +70,12 @@ def actualizar(request, pk):
 
         if form.is_valid():
             form.save()
+
             messages.success(
                 request,
                 "Cita médica actualizada correctamente."
             )
+
             return redirect("citas_listado")
 
     else:
@@ -80,21 +92,24 @@ def actualizar(request, pk):
 
 
 @login_required
+@require_POST
 def eliminar(request, pk):
-    cita = get_object_or_404(
+    if not request.user.is_superuser:
+        return HttpResponseForbidden(
+            "No tienes permisos para eliminar citas médicas."
+        )
+
+    cita = obtener_registro_usuario(
         CitaMedica,
-        pk=pk,
-        integrante__usuario=request.user
+        request.user,
+        pk
     )
 
-    if request.method == "POST":
-        cita.delete()
-        messages.success(
-            request,
-            "Cita médica eliminada correctamente."
-        )
-        return redirect("citas_listado")
+    cita.delete()
 
-    return render(request, "citas/eliminar.html", {
-        "cita": cita,
-    })
+    messages.success(
+        request,
+        "Cita médica eliminada correctamente."
+    )
+
+    return redirect("citas_listado")

@@ -1,15 +1,23 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
+from django.http import HttpResponseForbidden
+from django.views.decorators.http import require_POST
 
 from .models import ExamenMedico
 from .forms import ExamenMedicoForm
 
+from core.permissions import (
+    obtener_registros_usuario,
+    obtener_registro_usuario,
+)
+
 
 @login_required
 def listado(request):
-    examenes = ExamenMedico.objects.filter(
-        integrante__usuario=request.user
+    examenes = obtener_registros_usuario(
+        ExamenMedico,
+        request.user
     ).select_related("integrante")
 
     return render(
@@ -28,12 +36,15 @@ def registrar(request):
         )
 
         if formulario.is_valid():
-            examen = formulario.save()
+            formulario.save()
+
             messages.success(
                 request,
                 "Examen médico registrado correctamente."
             )
+
             return redirect("examenes_listado")
+
     else:
         formulario = ExamenMedicoForm(usuario=request.user)
 
@@ -49,10 +60,10 @@ def registrar(request):
 
 @login_required
 def actualizar(request, pk):
-    examen = get_object_or_404(
+    examen = obtener_registro_usuario(
         ExamenMedico,
-        pk=pk,
-        integrante__usuario=request.user
+        request.user,
+        pk
     )
 
     if request.method == "POST":
@@ -64,11 +75,14 @@ def actualizar(request, pk):
 
         if formulario.is_valid():
             formulario.save()
+
             messages.success(
                 request,
                 "Examen médico actualizado correctamente."
             )
+
             return redirect("examenes_listado")
+
     else:
         formulario = ExamenMedicoForm(
             instance=examen,
@@ -86,23 +100,24 @@ def actualizar(request, pk):
 
 
 @login_required
+@require_POST
 def eliminar(request, pk):
-    examen = get_object_or_404(
-        ExamenMedico,
-        pk=pk,
-        integrante__usuario=request.user
-    )
-
-    if request.method == "POST":
-        examen.delete()
-        messages.success(
-            request,
-            "Examen médico eliminado correctamente."
+    if not request.user.is_superuser:
+        return HttpResponseForbidden(
+            "No tienes permisos para eliminar exámenes médicos."
         )
-        return redirect("examenes_listado")
 
-    return render(
-        request,
-        "examenes/eliminar.html",
-        {"examen": examen}
+    examen = obtener_registro_usuario(
+        ExamenMedico,
+        request.user,
+        pk
     )
+
+    examen.delete()
+
+    messages.success(
+        request,
+        "Examen médico eliminado correctamente."
+    )
+
+    return redirect("examenes_listado")

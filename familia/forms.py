@@ -1,8 +1,22 @@
 from django import forms
+from django.contrib.auth import get_user_model
+
 from .models import IntegranteFamilia
 
 
+Usuario = get_user_model()
+
+
 class IntegranteFamiliaForm(forms.ModelForm):
+
+    usuario = forms.ModelChoiceField(
+        queryset=Usuario.objects.none(),
+        required=True,
+        label="Cuenta propietaria",
+        widget=forms.Select(attrs={
+            "class": "form-select",
+        }),
+    )
 
     class Meta:
         model = IntegranteFamilia
@@ -58,3 +72,20 @@ class IntegranteFamiliaForm(forms.ModelForm):
             "telefono": "Teléfono",
             "correo": "Correo electrónico",
         }
+
+    def __init__(self, *args, usuario_actual=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if usuario_actual is not None and usuario_actual.is_superuser:
+            self.fields["usuario"].queryset = (
+                Usuario.objects.filter(is_active=True).order_by("username")
+            )
+
+            self.fields["usuario"].initial = (
+                self.instance.usuario_id
+                if self.instance and self.instance.pk
+                else usuario_actual.pk
+            )
+
+        else:
+            self.fields.pop("usuario")

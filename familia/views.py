@@ -1,16 +1,24 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.http import HttpResponseForbidden
+from django.views.decorators.http import require_POST
 
 from .models import IntegranteFamilia
 from .forms import IntegranteFamiliaForm
 
+from core.permissions import (
+    obtener_registros_usuario,
+    obtener_registro_usuario,
+)
+
 
 @login_required
 def listado(request):
-
-    integrantes = IntegranteFamilia.objects.filter(
-        usuario=request.user
+    integrantes = obtener_registros_usuario(
+        IntegranteFamilia,
+        request.user,
+        relacion="usuario"
     )
 
     return render(request, "familia/listado.html", {
@@ -20,15 +28,20 @@ def listado(request):
 
 @login_required
 def registrar(request):
-
     if request.method == "POST":
-
-        form = IntegranteFamiliaForm(request.POST)
+        form = IntegranteFamiliaForm(
+            request.POST,
+            usuario_actual=request.user
+        )
 
         if form.is_valid():
-
             integrante = form.save(commit=False)
-            integrante.usuario = request.user
+
+            if request.user.is_superuser:
+                integrante.usuario = form.cleaned_data["usuario"]
+            else:
+                integrante.usuario = request.user
+
             integrante.save()
 
             messages.success(
@@ -39,8 +52,9 @@ def registrar(request):
             return redirect("familia_listado")
 
     else:
-
-        form = IntegranteFamiliaForm()
+        form = IntegranteFamiliaForm(
+            usuario_actual=request.user
+        )
 
     return render(request, "familia/formulario.html", {
         "form": form,
@@ -51,23 +65,29 @@ def registrar(request):
 
 @login_required
 def actualizar(request, pk):
-
-    integrante = get_object_or_404(
+    integrante = obtener_registro_usuario(
         IntegranteFamilia,
-        pk=pk,
-        usuario=request.user
+        request.user,
+        pk,
+        relacion="usuario"
     )
 
     if request.method == "POST":
-
         form = IntegranteFamiliaForm(
             request.POST,
-            instance=integrante
+            instance=integrante,
+            usuario_actual=request.user
         )
 
         if form.is_valid():
+            integrante_actualizado = form.save(commit=False)
 
-            form.save()
+            if request.user.is_superuser:
+                integrante_actualizado.usuario = (
+                    form.cleaned_data["usuario"]
+                )
+
+            integrante_actualizado.save()
 
             messages.success(
                 request,
@@ -77,8 +97,10 @@ def actualizar(request, pk):
             return redirect("familia_listado")
 
     else:
-
-        form = IntegranteFamiliaForm(instance=integrante)
+        form = IntegranteFamiliaForm(
+            instance=integrante,
+            usuario_actual=request.user
+        )
 
     return render(request, "familia/formulario.html", {
         "form": form,
@@ -88,25 +110,25 @@ def actualizar(request, pk):
 
 
 @login_required
+@require_POST
 def eliminar(request, pk):
-
-    integrante = get_object_or_404(
-        IntegranteFamilia,
-        pk=pk,
-        usuario=request.user
-    )
-
-    if request.method == "POST":
-
-        integrante.delete()
-
-        messages.success(
-            request,
-            "Integrante familiar eliminado correctamente."
+    if not request.user.is_superuser:
+        return HttpResponseForbidden(
+            "No tienes permisos para eliminar integrantes familiares."
         )
 
-        return redirect("familia_listado")
+    integrante = obtener_registro_usuario(
+        IntegranteFamilia,
+        request.user,
+        pk,
+        relacion="usuario"
+    )
 
-    return render(request, "familia/eliminar.html", {
-        "integrante": integrante
-    })
+    integrante.delete()
+
+    messages.success(
+        request,
+        "Integrante familiar eliminado correctamente."
+    )
+
+    return redirect("familia_listado")

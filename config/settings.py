@@ -1,20 +1,49 @@
 
 import os
 from pathlib import Path
+
 import dj_database_url
+
+from django.core.exceptions import ImproperlyConfigured
+
+
+# ==================================================
+# DIRECTORIOS DEL PROYECTO
+# ==================================================
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# --------------------------------------------------
+
+# ==================================================
+# VARIABLES DE ENTORNO
+# ==================================================
+
+def variable_booleana(nombre, valor_predeterminado=False):
+    valor = os.environ.get(nombre)
+
+    if valor is None:
+        return valor_predeterminado
+
+    return valor.strip().lower() in ("true", "1", "yes", "on")
+
+
+DEBUG = variable_booleana("DEBUG", True)
+
+
+# ==================================================
 # SEGURIDAD
-# --------------------------------------------------
+# ==================================================
 
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY",
-    "django-insecure-clave-solo-para-desarrollo-local"
-)
+SECRET_KEY = os.environ.get("SECRET_KEY")
 
-DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "django-insecure-clave-solo-para-desarrollo-local"
+    else:
+        raise ImproperlyConfigured(
+            "Debes configurar SECRET_KEY en las variables de entorno."
+        )
+
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -25,6 +54,7 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(
@@ -34,9 +64,10 @@ CSRF_TRUSTED_ORIGINS = [
     if origin.strip()
 ]
 
-# --------------------------------------------------
-# APLICACIONES
-# --------------------------------------------------
+
+# ==================================================
+# APLICACIONES INSTALADAS
+# ==================================================
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -46,6 +77,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
+    # Aplicaciones del proyecto
     "usuarios",
     "familia",
     "salud",
@@ -54,12 +86,14 @@ INSTALLED_APPS = [
     "documentos",
     "api",
 
+    # API REST
     "rest_framework",
 ]
 
-# --------------------------------------------------
+
+# ==================================================
 # MIDDLEWARE
-# --------------------------------------------------
+# ==================================================
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -72,15 +106,17 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-# --------------------------------------------------
+
+# ==================================================
 # URLS
-# --------------------------------------------------
+# ==================================================
 
 ROOT_URLCONF = "config.urls"
 
-# --------------------------------------------------
+
+# ==================================================
 # PLANTILLAS
-# --------------------------------------------------
+# ==================================================
 
 TEMPLATES = [
     {
@@ -97,28 +133,34 @@ TEMPLATES = [
     },
 ]
 
-# --------------------------------------------------
-# WSGI / ASGI
-# --------------------------------------------------
+
+# ==================================================
+# WSGI Y ASGI
+# ==================================================
 
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# --------------------------------------------------
+
+# ==================================================
 # BASE DE DATOS
-# --------------------------------------------------
+# ==================================================
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 if DATABASE_URL:
+    # Render: PostgreSQL
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
             conn_max_age=600,
             conn_health_checks=True,
+            ssl_require=not DEBUG,
         )
     }
+
 else:
+    # Desarrollo local: SQLite
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
@@ -126,45 +168,65 @@ else:
         }
     }
 
-# --------------------------------------------------
+
+# ==================================================
 # MODELO DE USUARIO
-# --------------------------------------------------
+# ==================================================
 
 AUTH_USER_MODEL = "usuarios.Usuario"
 
-# --------------------------------------------------
+
+# ==================================================
 # VALIDACIÓN DE CONTRASEÑAS
-# --------------------------------------------------
+# ==================================================
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+        "NAME": (
+            "django.contrib.auth.password_validation."
+            "UserAttributeSimilarityValidator"
+        ),
     },
     {
-        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "NAME": (
+            "django.contrib.auth.password_validation."
+            "MinimumLengthValidator"
+        ),
     },
     {
-        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
+        "NAME": (
+            "django.contrib.auth.password_validation."
+            "CommonPasswordValidator"
+        ),
     },
     {
-        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
+        "NAME": (
+            "django.contrib.auth.password_validation."
+            "NumericPasswordValidator"
+        ),
     },
 ]
 
-# --------------------------------------------------
+
+# ==================================================
 # INTERNACIONALIZACIÓN
-# --------------------------------------------------
+# ==================================================
 
 LANGUAGE_CODE = "es-cl"
+
 TIME_ZONE = "America/Santiago"
+
 USE_I18N = True
+
 USE_TZ = True
 
-# --------------------------------------------------
+
+# ==================================================
 # ARCHIVOS ESTÁTICOS
-# --------------------------------------------------
+# ==================================================
 
 STATIC_URL = "/static/"
+
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STATICFILES_DIRS = [
@@ -176,20 +238,31 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        "BACKEND": (
+            "whitenoise.storage."
+            "CompressedManifestStaticFilesStorage"
+        ),
     },
 }
 
-# --------------------------------------------------
-# ARCHIVOS MEDIA
-# --------------------------------------------------
+
+# ==================================================
+# ARCHIVOS MULTIMEDIA
+# ==================================================
 
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
 
-# --------------------------------------------------
+MEDIA_ROOT = Path(
+    os.environ.get(
+        "MEDIA_ROOT",
+        str(BASE_DIR / "media")
+    )
+)
+
+
+# ==================================================
 # DJANGO REST FRAMEWORK
-# --------------------------------------------------
+# ==================================================
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
@@ -204,21 +277,54 @@ REST_FRAMEWORK = {
     ],
 }
 
-# --------------------------------------------------
-# REDIRECCIONES
-# --------------------------------------------------
+
+# ==================================================
+# AUTENTICACIÓN Y REDIRECCIONES
+# ==================================================
 
 LOGIN_URL = "login"
+
 LOGIN_REDIRECT_URL = "dashboard"
+
 LOGOUT_REDIRECT_URL = "login"
 
-# --------------------------------------------------
-# SEGURIDAD HTTPS EN PRODUCCIÓN
-# --------------------------------------------------
+
+# ==================================================
+# SEGURIDAD HTTPS Y COOKIES
+# ==================================================
 
 if not DEBUG:
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+    SECURE_PROXY_SSL_HEADER = (
+        "HTTP_X_FORWARDED_PROTO",
+        "https",
+    )
+
+    SECURE_SSL_REDIRECT = True
+
     SESSION_COOKIE_SECURE = True
+
     CSRF_COOKIE_SECURE = True
+
+    SESSION_COOKIE_HTTPONLY = True
+
+    CSRF_COOKIE_HTTPONLY = True
+
+    SESSION_COOKIE_SAMESITE = "Lax"
+
+    CSRF_COOKIE_SAMESITE = "Lax"
+
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+
+    SECURE_REFERRER_POLICY = "same-origin"
+
+    X_FRAME_OPTIONS = "DENY"
+
+    SECURE_HSTS_SECONDS = 3600
+
+
+# ==================================================
+# CONFIGURACIÓN GENERAL
+# ==================================================
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
