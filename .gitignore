@@ -13,3 +13,6 @@ db.sqlite3
 # Archivos temporales
 .DS_Store
 Thumbs.db
+
+# Archivos subidos por usuarios
+media/

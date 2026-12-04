@@ -67,15 +67,21 @@
             </a>
 
             <!-- CITAS -->
-            <a href="#" class="sidebar-link">
+            <a href="{% url 'citas_listado' %}" class="sidebar-link">
                 <i class="bi bi-calendar2-check"></i>
                 <span>Citas médicas</span>
             </a>
 
             <!-- EXAMENES -->
-            <a href="#" class="sidebar-link">
+            <a href="{% url 'examenes_listado' %}" class="sidebar-link">
                 <i class="bi bi-clipboard2-pulse"></i>
-                <span>Exámenes</span>
+                <span>Exámenes médicos</span>
+            </a>
+
+            <!-- DOCUMENTOS -->
+            <a href="{% url 'documentos_listado' %}" class="sidebar-link">
+                <i class="bi bi-folder2-open"></i>
+                <span>Documentos médicos</span>
             </a>
 
             <span class="menu-label">SISTEMA</span>

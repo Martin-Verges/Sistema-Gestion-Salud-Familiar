@@ -15,4 +15,7 @@ urlpatterns = [
 
     path("familia/", include("familia.urls")),
     path("medicamentos/", include("salud.urls")),
+    path("citas/", include("citas.urls")),
+    path("examenes/", include("examenes.urls")),
+    path("documentos/", include("documentos.urls")),
 ]

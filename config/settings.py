@@ -28,7 +28,7 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 # --------------------------------------------------
 
 INSTALLED_APPS = [
-    # Django
+    # Aplicaciones de Django
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -40,9 +40,12 @@ INSTALLED_APPS = [
     "usuarios",
     "familia",
     "salud",
+    "citas",
+    "examenes",
+    "documentos",
     "api",
 
-    # API REST
+    # Django REST Framework
     "rest_framework",
 ]
 
@@ -165,7 +168,7 @@ STATICFILES_DIRS = [
 # ARCHIVOS MEDIA
 # --------------------------------------------------
 
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR / "media"
 

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">
+                <i class="bi bi-folder2-open"></i>
+                Documentos médicos
+            </h2>
+            <p class="text-muted mb-0">
+                Organización y almacenamiento de documentos familiares.
+            </p>
+        </div>
+
+        <a href="{% url 'documentos_registrar' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i>
+            Registrar documento
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            {% if documentos %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Documento</th>
+                                <th>Integrante</th>
+                                <th>Tipo</th>
+                                <th>Fecha</th>
+                                <th>Archivo</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for documento in documentos %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ documento.nombre }}</strong>
+
+                                        {% if documento.descripcion %}
+                                            <br>
+                                            <small class="text-muted">
+                                                {{ documento.descripcion|truncatechars:60 }}
+                                            </small>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ documento.integrante }}</td>
+
+                                    <td>{{ documento.get_tipo_display }}</td>
+
+                                    <td>
+                                        {{ documento.fecha_documento|date:"d/m/Y" }}
+                                    </td>
+
+                                    <td>
+                                        {% if documento.archivo %}
+                                            <span class="badge bg-success">
+                                                Archivo adjunto
+                                            </span>
+                                        {% elif documento.enlace %}
+                                            <span class="badge bg-info text-dark">
+                                                Enlace disponible
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                Sin archivo
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex gap-2">
+
+                                            {% if documento.archivo %}
+                                                <a href="{% url 'documentos_descargar' documento.pk %}"
+                                                   class="btn btn-sm btn-outline-success"
+                                                   title="Descargar documento">
+                                                    <i class="bi bi-download"></i>
+                                                </a>
+                                            {% endif %}
+
+                                            {% if documento.enlace %}
+                                                <a href="{{ documento.enlace }}"
+                                                   target="_blank"
+                                                   rel="noopener noreferrer"
+                                                   class="btn btn-sm btn-outline-info"
+                                                   title="Abrir enlace externo">
+                                                    <i class="bi bi-box-arrow-up-right"></i>
+                                                </a>
+                                            {% endif %}
+
+                                            <a href="{% url 'documentos_actualizar' documento.pk %}"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Editar">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+
+                                            <a href="{% url 'documentos_eliminar' documento.pk %}"
+                                               class="btn btn-sm btn-outline-danger"
+                                               title="Eliminar">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="text-center py-5">
+                    <i class="bi bi-folder-x display-3 text-muted"></i>
+
+                    <h5 class="mt-3">No hay documentos registrados</h5>
+
+                    <p class="text-muted">
+                        Todavía no existen documentos médicos almacenados.
+                    </p>
+
+                    <a href="{% url 'documentos_registrar' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i>
+                        Registrar primer documento
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
